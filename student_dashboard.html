@@ -1,0 +1,598 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Student Dashboard</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-storage-compat.js"></script>
+    <link rel="stylesheet" href="studentdasb.css" />
+  </head>
+  <body>
+    <h1>Student Registration Portal</h1>
+    <button onclick="logout()">Logout</button>
+    <hr />
+    <div id="studentInfo"></div>
+    <hr />
+    <div id="progressTracker"></div>
+    <hr />
+    <div id="checkContent"></div>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBhDp0grE9d0VX0HwtPf8Y-udw_uU2gyq0",
+        authDomain: "mydatabase-db7b8.firebaseapp.com",
+        databaseURL: "https://mydatabase-db7b8-default-rtdb.firebaseio.com",
+        projectId: "mydatabase-db7b8",
+        storageBucket: "mydatabase-db7b8.firebasestorage.app",
+        messagingSenderId: "61669893618",
+        appId: "1:61669893618:web:55786dfcc706ff2709776b",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+      const storage = firebase.storage();
+
+      const loggedInUser = sessionStorage.getItem("loggedInUser");
+      const userRole = sessionStorage.getItem("userRole");
+
+      if (!loggedInUser || userRole !== "student") {
+        window.location.href = "index.html";
+      }
+
+      let currentStudent = null;
+
+      database
+        .ref(`students/${loggedInUser}`)
+        .once("value")
+        .then((snapshot) => {
+          if (snapshot.exists()) {
+            currentStudent = snapshot.val();
+            displayStudentInfo();
+            displayProgressTracker();
+            displayCurrentCheck();
+          }
+        });
+
+      function displayStudentInfo() {
+        document.getElementById("studentInfo").innerHTML = `
+          <h2>Welcome, ${currentStudent.name}</h2>
+          <p>Student ID: ${currentStudent.id} | Type: <strong>${currentStudent.studentType.toUpperCase()}</strong></p>
+          <p>Email: ${currentStudent.email}</p>
+          ${currentStudent.program ? `<p>Program: <strong>${currentStudent.program}</strong></p>` : ""}
+          ${currentStudent.yearLevel ? `<p>Year Level: <strong>${currentStudent.yearLevel}</strong></p>` : ""}
+        `;
+      }
+
+      function displayProgressTracker() {
+        const checks = currentStudent.checks || {};
+        let html = "<h3>📋 Registration Progress</h3><ol>";
+
+        const steps = [
+          { key: "finance", name: "💰 Finance Check" },
+          { key: "waiver", name: "📋 School Waiver" },
+          { key: "documents", name: "📄 Document Verification" },
+        ];
+
+        for (let step of steps) {
+          const status = checks[step.key]?.status || "pending";
+          let icon = "⭕";
+          if (status === "approved") icon = "✅";
+          if (status === "pending") icon = "⏳";
+          if (status === "rejected") icon = "❌";
+          if (status === "skipped") icon = "⏭️";
+
+          html += `<li>${icon} ${step.name}: <strong>${status.toUpperCase()}</strong>`;
+          if (checks[step.key]?.date) {
+            html += ` <small>(${new Date(checks[step.key].date).toLocaleDateString()})</small>`;
+          }
+          html += `</li>`;
+        }
+
+        html += "</ol>";
+        if (currentStudent.registrationProgress === "completed") {
+          html += '<h3 style="color:green;">🎉 REGISTRATION COMPLETE! 🎉</h3>';
+        }
+        document.getElementById("progressTracker").innerHTML = html;
+      }
+
+      function displayCurrentCheck() {
+        const progress = currentStudent.registrationProgress || "finance";
+
+        if (progress === "completed") {
+          const summaryHtml = generateStudentSummary();
+          document.getElementById("checkContent").innerHTML = `
+            <h3>✅ Registration Complete</h3>
+            <p>You have successfully completed all registration requirements.</p>
+            <h5>Next Step and Summary</h5>
+            <p><b>Next step...</b></p>
+            <p>➡️ Go to ICT office to update your student internet password.</p>
+            <p>Default password: student2000</p>
+            <p><b>Student Registration Summary</b></p>
+            <div style="border:1px solid #ccc; padding:15px; background:#f9f9f9;">
+              ${summaryHtml}
+            </div>
+          `;
+          return;
+        }
+
+        if (progress === "finance") showFinanceCheck();
+        else if (progress === "waiver") showWaiverCheck();
+        else if (progress === "documents") showDocumentCheck();
+      }
+
+      // ============ FINANCE CHECK ============
+      function showFinanceCheck() {
+        const financeCheck = currentStudent.checks?.finance || {
+          status: "pending",
+        };
+        if (financeCheck.status === "approved") {
+          updateProgress("waiver");
+          return;
+        }
+
+        let html = `<h3>💰 Finance Check - Payment Confirmation</h3>`;
+        if (financeCheck.status === "pending") {
+          html += `<form id="financeForm">
+            <div style="border:1px solid #ccc; padding:15px; margin:15px 0; background:#f9f9f9;">
+              <h4>Student Information</h4>
+              <label>Full Name:</label><input type="text" id="studentName" value="${currentStudent.name}" readonly style="background:#e9ecef;"/><br/><br/>
+              <label>Student ID:</label><input type="text" id="studentId" value="${currentStudent.id}" readonly style="background:#e9ecef;"/><br/><br/>
+              <label>Program:</label><select id="program" required onchange="updateFees()"><option value="">Select Program...</option><option value="RH">RH (Rural Health)</option><option value="MCS">MCS (Mathematics and Computing Science)<option value="MBBS">MBBS (Medicine)</option><option value="PHY">PHY (Physiotherapy)</option><option value="MedAll">Med All (Medical Allied)</option><option value="PHD">PHD (Doctorate)</option></select><br/><br/>
+              <label>Year Level:</label><select id="yearLevel" required><option value="">Select Year Level...</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option></select><br/><br/>
+              <label>Payment Date:</label><input type="date" id="paymentDate" required/><br/><br/>
+            </div>
+            <div style="border:1px solid #ccc; padding:15px; margin:15px 0;">
+              <h4>On Registration Fee (Select Sponsorship Type)</h4>
+              <label style="display:block; margin:10px 0; padding:10px; border:1px solid #ccc;"><input type="radio" name="sponsorship" value="AES" onchange="updateFees()"/> AES Sponsorship - <strong>K1,008.00</strong></label>
+              <label style="display:block; margin:10px 0; padding:10px; border:1px solid #ccc;"><input type="radio" name="sponsorship" value="HECAS" onchange="updateFees()"/> HECAS Sponsorship - <strong>K2,016.00</strong></label>
+              <label style="display:block; margin:10px 0; padding:10px; border:1px solid #ccc;"><input type="radio" name="sponsorship" value="SELF" onchange="updateFees()"/> SELF Sponsor - <strong>K5,040.00</strong></label>
+            </div>
+            <div style="border:1px solid #ccc; padding:15px; margin:15px 0;">
+              <h4>Board and Lodging (Must be paid in full)</h4>
+              <p style="color:red; font-weight:bold;">⚠️ IMPORTANT: Boarding and lodging must be paid in full ⚠️</p>
+              <label style="display:block; margin:10px 0; padding:10px; border:1px solid #ccc;"><input type="radio" name="lodging" value="RH_MBBS_PHY" onchange="updateFees()"/> RH/MBBS/PHY - <strong>K9,240.00</strong></label>
+              <label style="display:block; margin:10px 0; padding:10px; border:1px solid #ccc;"><input type="radio" name="lodging" value="MadAll" onchange="updateFees()"/> Madang Campus - All - <strong>K8,190.00</strong></label>
+              <label style="display:block; margin:10px 0; padding:10px; border:1px solid #ccc;"><input type="radio" name="lodging" value="PHD" onchange="updateFees()"/> PHD - <strong>K30,000.00</strong></label>
+            </div>
+            <div style="border:2px solid #333; padding:15px; margin:15px 0; background:#e8f4f8;">
+              <h4>Total Amount Due</h4>
+              <p><strong>Registration Fee:</strong> K<span id="regFeeDisplay">0.00</span></p>
+              <p><strong>Board & Lodging:</strong> K<span id="lodgingFeeDisplay">0.00</span></p>
+              <hr/><p><strong>TOTAL AMOUNT:</strong> K<span id="totalAmountDisplay">0.00</span></p>
+              <input type="hidden" id="totalAmount" value="0"/>
+            </div>
+            <div style="border:1px solid #ccc; padding:15px; margin:15px 0; background:#f9f9f9;">
+              <h4>Bank Transfer Details - Bank South Pacific</h4>
+              <table style="width:100%;"><tr><td><strong>Transfer To:</strong></td><td>Divine Word University</td></tr>
+              <tr><td><strong>Account Number:</strong></td><td>1000433806</td></tr>
+              <tr><td><strong>Bank Name:</strong></td><td>Bank of South Pacific Limited (BSP)</td></tr>
+              <tr><td><strong>SWIFT Code:</strong></td><td>BOSPPGPMXXX</td></tr>
+              <tr><td><strong>Branch:</strong></td><td>Port Moresby</td></tr>
+              <tr><td><strong>Payment Type:</strong></td><td>Domestic Payment</td></tr>
+              <tr><td><strong>Pay Via:</strong></td><td>RTGS</td></tr></table>
+            </div>
+            <div style="border:1px solid #ccc; padding:15px; margin:15px 0;">
+              <h4>Payment Confirmation Details</h4>
+              <label>Host Reference Number:</label><input type="text" id="hostReference" placeholder="e.g., 2504501043194000" required/><br/><br/>
+              <label>Transaction Reference / Receipt Number:</label><input type="text" id="reference" placeholder="Enter your transaction reference number" required/><br/><br/>
+              <label>Amount Paid (PGK):</label><input type="number" id="amountPaid" step="0.01" placeholder="Enter amount paid" required onchange="validateAmount()"/><br/><br/>
+              <label>Upload Payment Proof/Screenshot (Optional):</label><input type="file" id="paymentProof" accept="image/*,application/pdf"/><br/><br/>
+              <hr/>
+              <label><input type="checkbox" id="confirmPaymentAccuracy"/> I confirm that the payment information provided matches my bank transaction record.</label><br/><br/>
+              <label><input type="checkbox" id="confirmTerms"/> I understand that false information may result in registration cancellation.</label><br/><br/>
+              <label><input type="checkbox" id="confirmFullPayment"/> I confirm that boarding and lodging has been paid in full.</label><br/><br/>
+              <button type="button" onclick="submitFinance()">Submit Payment Confirmation</button>
+            </div>
+          </form>`;
+        } else if (financeCheck.status === "rejected") {
+          html += `<p style="color:red;">❌ Payment Rejected: ${financeCheck.reason}</p><button onclick="resetCheck('finance')">Resubmit Payment</button>`;
+        }
+        html += '<div id="financeResult"></div>';
+        document.getElementById("checkContent").innerHTML = html;
+        window.updateFees = updateFees;
+        window.validateAmount = validateAmount;
+      }
+
+      function updateFees() {
+        let regFee = 0,
+          lodgingFee = 0;
+        const sponsorshipRadios = document.getElementsByName("sponsorship");
+        for (let radio of sponsorshipRadios) {
+          if (radio.checked) {
+            regFee =
+              radio.value === "AES"
+                ? 1008
+                : radio.value === "HECAS"
+                  ? 2016
+                  : 5040;
+            break;
+          }
+        }
+        const lodgingRadios = document.getElementsByName("lodging");
+        for (let radio of lodgingRadios) {
+          if (radio.checked) {
+            lodgingFee =
+              radio.value === "RH_MBBS_PHY"
+                ? 9240
+                : radio.value === "MedAll"
+                  ? 8190
+                  : 30000;
+            break;
+          }
+        }
+        const total = regFee + lodgingFee;
+        document.getElementById("regFeeDisplay").innerText = regFee.toFixed(2);
+        document.getElementById("lodgingFeeDisplay").innerText =
+          lodgingFee.toFixed(2);
+        document.getElementById("totalAmountDisplay").innerText =
+          total.toFixed(2);
+        document.getElementById("totalAmount").value = total;
+      }
+
+      function validateAmount() {
+        const totalAmount = parseFloat(
+          document.getElementById("totalAmount").value,
+        );
+        const amountPaid = parseFloat(
+          document.getElementById("amountPaid").value,
+        );
+        const errorMsg = document.getElementById("financeResult");
+        if (amountPaid < totalAmount)
+          errorMsg.innerHTML =
+            '<p style="color:red;">⚠️ Warning: Amount paid is less than total due.</p>';
+        else if (amountPaid > totalAmount)
+          errorMsg.innerHTML =
+            '<p style="color:orange;">⚠️ Note: Overpayment detected.</p>';
+        else errorMsg.innerHTML = "";
+      }
+
+      function submitFinance() {
+        const program = document.getElementById("program")?.value;
+        const yearLevel = document.getElementById("yearLevel")?.value;
+        const paymentDate = document.getElementById("paymentDate")?.value;
+        let sponsorship = "",
+          lodgingType = "";
+        for (let r of document.getElementsByName("sponsorship"))
+          if (r.checked) sponsorship = r.value;
+        for (let r of document.getElementsByName("lodging"))
+          if (r.checked) lodgingType = r.value;
+        const amountPaid = parseFloat(
+          document.getElementById("amountPaid")?.value,
+        );
+        if (
+          !program ||
+          !yearLevel ||
+          !paymentDate ||
+          !sponsorship ||
+          !lodgingType ||
+          !amountPaid
+        ) {
+          alert("Complete all fields");
+          return;
+        }
+        database
+          .ref(`students/${currentStudent.id}`)
+          .update({ program, yearLevel, sponsorship, lodgingType });
+        const queueData = {
+          studentId: currentStudent.id,
+          studentName: currentStudent.name,
+          studentType: currentStudent.studentType,
+          program,
+          yearLevel,
+          submittedAt: new Date().toISOString(),
+          paymentDate,
+          sponsorship,
+          lodgingType,
+          amountPaid,
+          hostReference: document.getElementById("hostReference")?.value,
+          transactionReference: document.getElementById("reference")?.value,
+        };
+        database
+          .ref(`queues/finance/pending/${currentStudent.id}`)
+          .set(queueData)
+          .then(() =>
+            database
+              .ref(`students/${currentStudent.id}/checks/finance`)
+              .update({
+                status: "pending",
+                submittedAt: new Date().toISOString(),
+              }),
+          )
+          .then(() => {
+            document.getElementById("financeResult").innerHTML =
+              '<p style="color:green;">✅ Payment submitted!</p>';
+            setTimeout(() => location.reload(), 2000);
+          });
+      }
+
+      // ============ WAIVER CHECK WITH FULL DWU CONDITIONS ============
+      function showWaiverCheck() {
+        const waiverCheck = currentStudent.checks?.waiver || {
+          status: "pending",
+        };
+        if (waiverCheck.status === "approved") {
+          updateProgress("documents");
+          return;
+        }
+
+        let html = `<h3>📋 Conditions for Enrolment - Divine Word University</h3>`;
+        if (currentStudent.studentType === "continuing") {
+          html += `<p>✅ Continuing students automatically qualify for waiver.</p><button onclick="autoApproveWaiver()">Apply Automatic Waiver</button>`;
+        } else if (waiverCheck.status === "pending") {
+          html += `<div style="border:2px solid #333; padding:20px; margin:15px 0; background:#f9f9f9; max-height:500px; overflow-y:scroll;">
+            <h4>Divine Word University: An Authentic Model of National Unity</h4>
+            <h4>CONDITIONS FOR ENROLMENT 2026</h4>
+            <p>Divine Word University aims to be the leading university, in the Catholic tradition, committed to integral human development, in Papua New Guinea and the Pacific Region. DWU offers you its educational services and possible assistance on the condition that you are willing to share the University values and actively contribute to the development of Christian life in PNG through your lifestyle and commitment.</p>
+            <p><strong>The following are the conditions to be eligible for enrolment at DWU and to maintain DWU subsidy. (Note, all conditions must be met to complete the registration process)</strong></p>
+            <p><strong>Student Name:</strong> ${currentStudent.name}</p>
+            <p><strong>Student ID:</strong> ${currentStudent.id}</p>
+            <hr/>
+            <h5>Core Conditions for Enrolment</h5>
+            <label><input type="checkbox" id="cond1"/> I accept all the rules of the University as outlined in the student policies and other university publications.</label><br/>
+            <label><input type="checkbox" id="cond2"/> I accept my academic responsibilities regarding program requirements and study.</label><br/>
+            <label><input type="checkbox" id="cond3"/> I have a desire to deepen my Christian commitment.</label><br/>
+            <label><input type="checkbox" id="cond4"/> I will contribute my services towards the DWU community through self-reliance and community service.</label><br/>
+            <label><input type="checkbox" id="cond5"/> I will strive to become a professional in my field.</label><br/>
+            <label><input type="checkbox" id="cond6"/> I realize that TESAS and DWU subsidies may be reduced or cancelled by relevant authorities if I fail in matters of discipline, academic performance or neglect of community service.</label><br/>
+            <label><input type="checkbox" id="cond7"/> I agree that when I register to be a Residential student in an academic year, I cannot change my residential status after registration.</label><br/>
+            <label><input type="checkbox" id="cond8"/> I understand and acknowledge that as I am receiving a DWU subsidy, it means that I am not paying the total annual cost of the program in which I am enrolled.</label><br/>
+            <label><input type="checkbox" id="cond9"/> I understand that as I am receiving a DWU subsidy on admission during the first semester, no fee is refundable for semester one after the eighth week of this semester.</label><br/>
+            <label><input type="checkbox" id="cond10"/> I understand that as I am receiving a DWU subsidy on admission during the second semester, no fee is refundable after the eighth week of the second semester.</label><br/>
+            <label><input type="checkbox" id="cond11"/> I understand that if I am registered as a "Residential Student", I agree to abide by the Student Residential Buildings' Rules and Guidelines set out by the university.</label><br/>
+            <label><input type="checkbox" id="cond12"/> I understand that if I am registered as a "Residential Student" in an academic year, I cannot change my residential status after being registered.</label><br/>
+            <label><input type="checkbox" id="cond13"/> I understand that I will be paying an unsubsidized unit(s) fee if I am returning to studies from disciplinary or academic suspension.</label><br/>
+            <label><input type="checkbox" id="cond14"/> I understand that I will be paying an unsubsidized unit(s) fee if I have accrued fails at my time of withdrawal.</label><br/>
+            <label><input type="checkbox" id="cond15"/> I am aware of the fee requirements for the program I intend to enrol in and commit myself to adhere to the stated due dates as instructed on the DWU website and in my acceptance or progression letter.</label><br/>
+            <label><input type="checkbox" id="cond16"/> I have read and understand the information about the registration process and will comply with the expected dates to register.</label><br/>
+            <hr/>
+            <h5>Alcohol and Drug Related Offenses</h5>
+            <label><input type="checkbox" id="cond17"/> a) Consumption or production of alcohol on campus is strictly prohibited.</label><br/>
+            <label><input type="checkbox" id="cond18"/> b) Possession or use of alcohol during all functions sponsored by the University is prohibited.</label><br/>
+            <label><input type="checkbox" id="cond19"/> c) Drunkenness off and on campus is unacceptable behavior and strictly prohibited.</label><br/>
+            <label><input type="checkbox" id="cond20"/> d) Consumption of alcohol in non-licensed public areas is a criminal offence and prohibited.</label><br/>
+            <label><input type="checkbox" id="cond21"/> e) Possession or use of an illegal drug on or outside of Campus is strictly prohibited.</label><br/>
+            <label><input type="checkbox" id="cond22"/> f) Use, sale or possession of drugs on or off University premises is strictly prohibited.</label><br/>
+            <label><input type="checkbox" id="cond23"/> g) Being impaired by drugs or alcohol on University premises is prohibited.</label><br/>
+            <h5>Cybercrime Offences</h5>
+            <label><input type="checkbox" id="cond24"/> I understand that cybercrime is an offence and agree to comply with the Cyber Crime Code Act 2016.</label><br/>
+            <h5>Malicious Damage / Vandalism</h5>
+            <label><input type="checkbox" id="cond25"/> Malicious damage/vandalism to University property is a criminal act and may result in termination.</label><br/>
+            <h5>Occult Practices</h5>
+            <label><input type="checkbox" id="cond26"/> Occult practices are forbidden at any DWU campus.</label><br/>
+            <hr/>
+            <h5>Copyright Act Waiver</h5>
+            <label><input type="checkbox" id="cond27"/> a) I will observe, maintain and comply with all DWU academic and student policies.</label><br/>
+            <label><input type="checkbox" id="cond28"/> b) I will observe, comply and demonstrate Media Ethics in all written, recorded and designed articles.</label><br/>
+            <label><input type="checkbox" id="cond29"/> c) All articles I write for professional skills must be approved by Head of Department before publication.</label><br/>
+            <label><input type="checkbox" id="cond30"/> d) All articles written about the University must be forwarded to the DWU Marketing Division.</label><br/>
+            <label><input type="checkbox" id="cond31"/> e) All graphics designs using University logo must be approved by DWU Marketing Division.</label><br/>
+            <label><input type="checkbox" id="cond32"/> f) DWU has legal right to publish articles, essays and other material I produce during my studies.</label><br/>
+            <label><input type="checkbox" id="cond33"/> g) If I take photographs of individuals as part of coursework, I must obtain written consent using approved DWU Photography Consent Form.</label><br/>
+            <hr/>
+            <p><strong>Student Declaration:</strong> By signing, I confirm I have read the above clauses and fully understand the ramifications of breaching any of these policies. I promise to do my best to uphold and adhere to these policies.</p>
+            <p><strong>Penalties:</strong> Termination or suspension of enrolment. Any student found guilty of Category D, E, F & G offenses and terminated will not be allowed to appeal unless due process has not been followed.</p>
+            <hr/>
+            <p><strong>By checking the box below, I acknowledge that I have read, understood, and agree to all 33 terms above.</strong></p>
+          </div>
+          <form id="waiverForm">
+            <label><input type="checkbox" id="agreeAll"/> I, <strong>${currentStudent.name}</strong> (Student ID: ${currentStudent.id}), hereby agree to abide by all conditions, rules, regulations, policies, and guidelines stated in this Conditions for Enrolment document.</label><br/><br/>
+            <div style="margin-top:15px; padding:10px; background:#f0f0f0;">
+              <p><strong>Student Declaration:</strong></p>
+              <label>Full Name: <input type="text" id="signName" value="${currentStudent.name}" style="width:60%;"/></label><br/><br/>
+              <label>Program: <input type="text" id="signProgram" value="${currentStudent.program || ""}" style="width:60%;"/></label><br/><br/>
+              <label>Year Level: <input type="text" id="signYearLevel" value="${currentStudent.yearLevel || ""}" style="width:60%;"/></label><br/><br/>
+              <label><input type="checkbox" id="digitalSignature"/> I, ${currentStudent.name}, affix my digital signature to this agreement.</label>
+            </div>
+            <br/><button type="button" onclick="submitWaiver()">Submit Waiver Agreement</button>
+          </form>`;
+        } else if (waiverCheck.status === "rejected") {
+          html += `<p style="color:red;">❌ Rejected: ${waiverCheck.reason}</p><button onclick="resetCheck('waiver')">Resubmit</button>`;
+        }
+        html += '<div id="waiverResult"></div>';
+        document.getElementById("checkContent").innerHTML = html;
+      }
+
+      function submitWaiver() {
+        let allChecked = true;
+        for (let i = 1; i <= 33; i++) {
+          if (!document.getElementById(`cond${i}`)?.checked) allChecked = false;
+        }
+        const agreeAll = document.getElementById("agreeAll")?.checked;
+        const digitalSignature =
+          document.getElementById("digitalSignature")?.checked;
+        const signName = document.getElementById("signName")?.value;
+        if (!allChecked) {
+          alert("You must agree to ALL 33 conditions listed in the document");
+          return;
+        }
+        if (!agreeAll) {
+          alert(
+            "You must agree to all terms by checking the final agreement box",
+          );
+          return;
+        }
+        if (!digitalSignature) {
+          alert("You must provide your digital signature");
+          return;
+        }
+        if (!signName) {
+          alert("Please fill in your Full Name");
+          return;
+        }
+
+        database
+          .ref(`queues/waiver/pending/${currentStudent.id}`)
+          .set({
+            studentId: currentStudent.id,
+            studentName: currentStudent.name,
+            studentType: currentStudent.studentType,
+            submittedAt: new Date().toISOString(),
+            digitalSignature: true,
+            signatureName: signName,
+            signatureDate: new Date().toISOString(),
+            agreedToAllConditions: true,
+            totalConditions: 33,
+          })
+          .then(() =>
+            database.ref(`students/${currentStudent.id}/checks/waiver`).update({
+              status: "pending",
+              submittedAt: new Date().toISOString(),
+              waiverSigned: true,
+              signatureDate: new Date().toISOString(),
+            }),
+          )
+          .then(() => {
+            document.getElementById("waiverResult").innerHTML =
+              '<p style="color:green;">✅ Waiver submitted! All 33 conditions agreed.</p>';
+            setTimeout(() => location.reload(), 2000);
+          });
+      }
+
+      // ============ DOCUMENT CHECK - SCHOOL DETAILS ============
+      function showDocumentCheck() {
+        const docCheck = currentStudent.checks?.documents || {
+          status: "pending",
+        };
+        if (currentStudent.studentType === "continuing") {
+          if (docCheck.status !== "skipped") {
+            database
+              .ref(`students/${currentStudent.id}/checks/documents`)
+              .update({ status: "skipped", date: new Date().toISOString() })
+              .then(() => updateProgress("completed"));
+          }
+          return;
+        }
+        if (docCheck.status === "approved") {
+          updateProgress("completed");
+          return;
+        }
+
+        let html = `<h3>📄 Academic Credentials Verification</h3><p><em>Please provide details of the schools you attended for Grade 10 and Grade 12.</em></p>
+          <form id="docsForm">
+            <fieldset style="margin-bottom:20px; padding:15px; border:1px solid #ccc;">
+              <legend><strong>🎓 Grade 12 Certificate (BGCSE/IB/A-Levels)</strong></legend>
+              <label>School Name:</label><input type="text" id="grade12School" placeholder="e.g., Port Moresby National High School" required/><br/><br/>
+              <label>Year Completed:</label><input type="number" id="grade12Year" placeholder="YYYY" required/><br/><br/>
+              <label>Certificate Number (Optional):</label><input type="text" id="grade12CertNo" placeholder="Certificate reference number"/><br/><br/>
+              <label>Subjects & Grades:</label><textarea id="grade12Subjects" rows="3" placeholder="List your subjects and grades"></textarea>
+            </fieldset>
+            <fieldset style="margin-bottom:20px; padding:15px; border:1px solid #ccc;">
+              <legend><strong>📘 Grade 10 Certificate (JSC/IGCSE)</strong></legend>
+              <label>School Name:</label><input type="text" id="grade10School" placeholder="e.g., Gordon Secondary School" required/><br/><br/>
+              <label>Year Completed:</label><input type="number" id="grade10Year" placeholder="YYYY" required/><br/><br/>
+              <label>Certificate Number (Optional):</label><input type="text" id="grade10CertNo" placeholder="Certificate reference number"/><br/><br/>
+              <label>Subjects & Grades:</label><textarea id="grade10Subjects" rows="3" placeholder="List your subjects and grades"></textarea>
+            </fieldset>
+            <label><input type="checkbox" id="confirmInfo"/> I confirm that all academic information provided is accurate and complete.</label><br/><br/>
+            <button type="button" onclick="submitSchoolDetails()">Submit Academic Credentials</button>
+          </form>`;
+        if (docCheck.status === "rejected") {
+          html += `<p style="color:red;">Verification Failed: ${docCheck.reason}</p><button onclick="resetCheck('documents')">Resubmit</button>`;
+        }
+        html += '<div id="docResult"></div>';
+        document.getElementById("checkContent").innerHTML = html;
+      }
+
+      function submitSchoolDetails() {
+        const grade12School = document.getElementById("grade12School")?.value;
+        const grade12Year = document.getElementById("grade12Year")?.value;
+        const grade10School = document.getElementById("grade10School")?.value;
+        const grade10Year = document.getElementById("grade10Year")?.value;
+        const confirmed = document.getElementById("confirmInfo")?.checked;
+        if (!grade12School || !grade12Year || !grade10School || !grade10Year) {
+          alert("Please provide all school details");
+          return;
+        }
+        if (!confirmed) {
+          alert("Please confirm the information is accurate");
+          return;
+        }
+        const formData = {
+          grade12: {
+            school: grade12School,
+            year: grade12Year,
+            certificateNumber:
+              document.getElementById("grade12CertNo")?.value || "",
+            subjects: document.getElementById("grade12Subjects")?.value || "",
+          },
+          grade10: {
+            school: grade10School,
+            year: grade10Year,
+            certificateNumber:
+              document.getElementById("grade10CertNo")?.value || "",
+            subjects: document.getElementById("grade10Subjects")?.value || "",
+          },
+          submittedAt: new Date().toISOString(),
+        };
+        database
+          .ref(`queues/documents/pending/${currentStudent.id}`)
+          .set({
+            studentId: currentStudent.id,
+            studentName: currentStudent.name,
+            studentType: currentStudent.studentType,
+            submittedAt: new Date().toISOString(),
+            verificationData: formData,
+          })
+          .then(() =>
+            database
+              .ref(`students/${currentStudent.id}/checks/documents`)
+              .update({
+                status: "pending_review",
+                submittedAt: new Date().toISOString(),
+                submittedCredentials: formData,
+              }),
+          )
+          .then(() => {
+            document.getElementById("docResult").innerHTML =
+              '<p style="color:green;">✅ Academic credentials submitted!</p>';
+            setTimeout(() => location.reload(), 2000);
+          });
+      }
+
+      // ============ GENERATE STUDENT SUMMARY ============
+      function generateStudentSummary() {
+        const checks = currentStudent.checks || {};
+        const submittedData = currentStudent.submittedCredentials || {};
+        let summary = `<table style="width:100%; border-collapse:collapse;">
+          <tr style="background:#f0f0f0;"><th>Category</th><th>Details</th></tr>
+          <tr><td><strong>Student ID</strong></td><td>${currentStudent.id}</td></tr>
+          <tr><td><strong>Full Name</strong></td><td>${currentStudent.name}</td></tr>
+          <tr><td><strong>Student Type</strong></td><td>${currentStudent.studentType.toUpperCase()}</td></tr>
+          <tr><td><strong>Program</strong></td><td>${currentStudent.program || "Not specified"}</td></tr>
+          <tr><td><strong>Year Level</strong></td><td>${currentStudent.yearLevel || "Not specified"}</td></tr>
+          <tr><td><strong>Email</strong></td><td>${currentStudent.email}</td></tr>`;
+        if (submittedData.grade12)
+          summary += `<tr><td><strong>🎓 Grade 12</strong></td><td>${submittedData.grade12.school} (${submittedData.grade12.year})</td></tr>`;
+        if (submittedData.grade10)
+          summary += `<tr><td><strong>📘 Grade 10</strong></td><td>${submittedData.grade10.school} (${submittedData.grade10.year})</td></tr>`;
+        summary += `</table>`;
+        if (currentStudent.registrationProgress === "completed")
+          summary += `<div style="background:#d4edda; color:#155724; padding:10px; margin-top:15px;"><strong>✅ Status: FULLY REGISTERED</strong><br/>Your registration has been approved.</div>`;
+        return summary;
+      }
+
+      function updateProgress(nextCheck) {
+        database
+          .ref(`students/${currentStudent.id}/registrationProgress`)
+          .set(nextCheck)
+          .then(() => location.reload());
+      }
+      function autoApproveWaiver() {
+        database
+          .ref(`students/${currentStudent.id}/checks/waiver`)
+          .update({ status: "approved", date: new Date().toISOString() })
+          .then(() => updateProgress("documents"));
+      }
+      function resetCheck(checkType) {
+        database
+          .ref(`students/${currentStudent.id}/checks/${checkType}`)
+          .update({ status: "pending", reason: null })
+          .then(() => location.reload());
+      }
+      function logout() {
+        sessionStorage.clear();
+        window.location.href = "index.html";
+      }
+    </script>
+  </body>
+</html>

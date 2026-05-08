@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Login</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+    <link rel="stylesheet" href="indexstyle.css" />
+  </head>
+  <body>
+    <h1>DWU Online Registration Portal - Login</h1>
+
+    <select id="role">
+      <option value="student">Student</option>
+      <option value="staff">Staff</option>
+    </select>
+    <br /><br />
+    <input type="text" id="loginId" placeholder="ID Number" />
+    <br /><br />
+    <input type="password" id="password" placeholder="Password" />
+    <br /><br />
+    <button onclick="login()" placeholder="Login">Login</button>
+    <br /><br />
+    <a href="register.html">Register New Account</a>
+    <br />
+    <div id="errorMsg" style="color: red"></div>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBhDp0grE9d0VX0HwtPf8Y-udw_uU2gyq0",
+        authDomain: "mydatabase-db7b8.firebaseapp.com",
+        databaseURL: "https://mydatabase-db7b8-default-rtdb.firebaseio.com",
+        projectId: "mydatabase-db7b8",
+        storageBucket: "mydatabase-db7b8.firebasestorage.app",
+        messagingSenderId: "61669893618",
+        appId: "1:61669893618:web:55786dfcc706ff2709776b",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      function login() {
+        const role = document.getElementById("role").value;
+        const loginId = document.getElementById("loginId").value;
+        const password = document.getElementById("password").value;
+        const errorDiv = document.getElementById("errorMsg");
+
+        if (!loginId || !password) {
+          errorDiv.innerText = "Enter ID and Password";
+          return;
+        }
+
+        const path =
+          role === "student" ? `students/${loginId}` : `staff/${loginId}`;
+
+        database
+          .ref(path)
+          .once("value")
+          .then((snapshot) => {
+            if (snapshot.exists() && snapshot.val().password === password) {
+              sessionStorage.setItem("loggedInUser", loginId);
+              sessionStorage.setItem("userRole", role);
+              sessionStorage.setItem("userName", snapshot.val().name);
+
+              if (role === "student") {
+                window.location.href = "student_dashboard.html";
+              } else {
+                window.location.href = "staff_dashboard.html";
+              }
+            } else {
+              errorDiv.innerText = "Invalid ID or Password";
+            }
+          })
+          .catch((error) => {
+            errorDiv.innerText = "Error: " + error.message;
+          });
+      }
+    </script>
+  </body>
+</html>

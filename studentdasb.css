@@ -1,0 +1,439 @@
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Main container */
+body {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Header section */
+h1 {
+  color: white;
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Logout button */
+button:first-of-type {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  color: white;
+  border: 2px solid white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+button:first-of-type:hover {
+  background: white;
+  color: #667eea;
+  transform: translateY(-2px);
+}
+
+/* Horizontal rule styling */
+hr {
+  margin: 20px 0;
+  border: none;
+  height: 2px;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+}
+
+/* Content cards */
+#studentInfo,
+#progressTracker,
+#checkContent {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  animation: fadeInUp 0.5s ease;
+}
+
+/* Student info section */
+#studentInfo {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+#studentInfo h2 {
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+
+#studentInfo p {
+  margin: 8px 0;
+  font-size: 16px;
+  opacity: 0.95;
+}
+
+#studentInfo strong {
+  color: #ffd700;
+}
+
+/* Progress tracker section */
+#progressTracker h3 {
+  color: #667eea;
+  margin-bottom: 15px;
+  font-size: 22px;
+}
+
+#progressTracker ol {
+  list-style: none;
+  padding: 0;
+}
+
+#progressTracker li {
+  padding: 12px;
+  margin: 8px 0;
+  background: #f8f9fa;
+  border-radius: 8px;
+  font-size: 16px;
+  border-left: 4px solid #667eea;
+  transition: transform 0.2s ease;
+}
+
+#progressTracker li:hover {
+  transform: translateX(5px);
+}
+
+#progressTracker li strong {
+  color: #333;
+}
+
+#progressTracker small {
+  color: #666;
+  font-size: 12px;
+}
+
+/* Check content sections */
+#checkContent h3 {
+  color: #667eea;
+  margin-bottom: 20px;
+  font-size: 24px;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 10px;
+}
+
+#checkContent fieldset {
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  background: #fafafa;
+}
+
+#checkContent legend {
+  padding: 0 15px;
+  font-weight: 600;
+  color: #667eea;
+  font-size: 16px;
+}
+
+/* Form elements */
+#checkContent label {
+  display: block;
+  margin: 10px 0 5px;
+  font-weight: 500;
+  color: #333;
+}
+
+#checkContent input[type="text"],
+#checkContent input[type="number"],
+#checkContent input[type="date"],
+#checkContent select,
+#checkContent textarea {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+#checkContent input:focus,
+#checkContent select:focus,
+#checkContent textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+#checkContent input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+  transform: scale(1.1);
+  cursor: pointer;
+}
+
+/* Checkbox labels */
+#checkContent label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* Buttons */
+#checkContent button,
+button[onclick="resetCheck"] {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+}
+
+#checkContent button:hover,
+button[onclick="resetCheck"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+#checkContent button:active {
+  transform: translateY(0);
+}
+
+/* Result messages */
+#financeResult,
+#waiverResult,
+#docResult {
+  margin-top: 15px;
+  padding: 10px;
+  border-radius: 6px;
+  animation: fadeIn 0.3s ease;
+}
+
+/* Waiver agreement styling */
+#checkContent div[style*="border:2px solid #333"] {
+  background: #f9f9f9 !important;
+  border: 1px solid #e0e0e0 !important;
+  padding: 20px !important;
+  margin: 15px 0 !important;
+  max-height: 400px;
+  overflow-y: auto;
+  border-radius: 8px !important;
+}
+
+#checkContent h4, #checkContent h5 {
+  color: #667eea;
+  margin: 15px 0 10px;
+}
+
+#checkContent h5 {
+  font-size: 16px;
+  margin-top: 20px;
+}
+
+/* Digital signature section */
+#checkContent div[style*="background:#f0f0f0"] {
+  background: #e8f0fe !important;
+  border-left: 4px solid #667eea !important;
+  border-radius: 8px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  body {
+    padding: 15px;
+  }
+  
+  h1 {
+    font-size: 24px;
+    margin-bottom: 15px;
+  }
+  
+  button:first-of-type {
+    position: static;
+    margin-bottom: 15px;
+    width: 100%;
+  }
+  
+  #studentInfo,
+  #progressTracker,
+  #checkContent {
+    padding: 15px;
+  }
+  
+  #studentInfo h2 {
+    font-size: 22px;
+  }
+  
+  #checkContent fieldset {
+    padding: 15px;
+  }
+  
+  #checkContent button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  #progressTracker li {
+    font-size: 14px;
+    padding: 10px;
+  }
+  
+  #checkContent label {
+    font-size: 14px;
+  }
+  
+  #checkContent input,
+  #checkContent select,
+  #checkContent textarea {
+    font-size: 13px;
+  }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Status colors */
+#progressTracker li:has(strong:contains("APPROVED")) {
+  border-left-color: #4caf50;
+}
+
+#progressTracker li:has(strong:contains("PENDING")) {
+  border-left-color: #ff9800;
+}
+
+#progressTracker li:has(strong:contains("REJECTED")) {
+  border-left-color: #f44336;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #667eea;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #764ba2;
+}
+
+/* Loading state for buttons */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Success message styling */
+div[style*="color:green"] {
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  color: #155724 !important;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* Error message styling */
+div[style*="color:red"] {
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  color: #721c24 !important;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* Completion badge */
+#progressTracker h3[style*="color:green"] {
+  text-align: center;
+  padding: 15px;
+  background: #d4edda;
+  border-radius: 8px;
+  margin-top: 20px;
+  animation: pulse 1.5s ease;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+/* Tooltip styling */
+[title] {
+  position: relative;
+  cursor: help;
+}
+
+/* Print styles */
+@media print {
+  body {
+    background: white;
+    padding: 0;
+  }
+  
+  button:first-of-type,
+  hr,
+  button {
+    display: none;
+  }
+  
+  #studentInfo,
+  #progressTracker,
+  #checkContent {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    break-inside: avoid;
+  }
+}

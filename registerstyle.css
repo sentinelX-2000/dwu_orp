@@ -1,0 +1,281 @@
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 30px 20px;
+}
+
+/* Main heading */
+h1 {
+  color: white;
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 28px;
+  font-weight: 600;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Form container (all direct children except h1 and script) */
+body > *:not(h1):not(script) {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Form elements spacing */
+#role,
+#studentTypeDiv,
+#fullName,
+#email,
+#userId,
+#password,
+#confirmPassword,
+button,
+a,
+#message {
+  margin-bottom: 20px;
+}
+
+/* Hide line breaks */
+br {
+  display: none;
+}
+
+/* Select dropdowns */
+select {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+select:hover {
+  border-color: #667eea;
+}
+
+select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Student type dropdown container */
+#studentTypeDiv {
+  display: block;
+  transition: all 0.3s ease;
+}
+
+/* Input fields */
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+input[type="text"]::placeholder,
+input[type="email"]::placeholder,
+input[type="password"]::placeholder {
+  color: #999;
+}
+
+/* Button styling */
+button {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: black;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-family: inherit;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+  color: aqua;
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* Link styling */
+a {
+  color: #667eea;
+  text-decoration: none;
+  font-size: 14px;
+  display: inline-block;
+  transition: color 0.3s ease;
+  text-align: center;
+  width: 100%;
+}
+
+a:hover {
+  color: #764ba2;
+  text-decoration: underline;
+}
+
+/* Message div styling */
+#message {
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 0;
+  background: #f8f9fa;
+}
+
+#message[style*="color: red"] {
+  background: #fdeaea;
+  border: 1px solid #fcc2c2;
+}
+
+#message[style*="color: green"] {
+  background: #e8f5e9;
+  border: 1px solid #a5d6a7;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+  body {
+    padding: 20px 15px;
+  }
+  
+  h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  
+  body > *:not(h1):not(script) {
+    padding: 20px;
+  }
+  
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  select,
+  button {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  
+  h1 {
+    font-size: 22px;
+  }
+}
+
+/* Animation */
+body > *:not(h1):not(script) {
+  animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Focus visible for accessibility */
+*:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+/* Additional styling for form sections */
+#studentTypeDiv select {
+  background-color: #f8f9fa;
+}
+
+/* Styling for required fields hint (optional) */
+input:required {
+  border-left: 4px solid #667eea;
+}
+
+/* Smooth height transition for student type dropdown */
+#studentTypeDiv {
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* Small screens adjustments */
+@media (max-width: 480px) {
+  body > *:not(h1):not(script) {
+    padding: 15px;
+  }
+  
+  #role,
+  #studentTypeDiv,
+  #fullName,
+  #email,
+  #userId,
+  #password,
+  #confirmPassword,
+  button,
+  a {
+    margin-bottom: 15px;
+  }
+}
+
+/* Loading state for button (optional) */
+button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Success message animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#message {
+  animation: fadeIn 0.3s ease;
+}

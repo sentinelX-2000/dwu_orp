@@ -1,0 +1,469 @@
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Main container */
+body {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Header */
+h1 {
+  color: white;
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Logout button */
+button:first-of-type {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  color: white;
+  border: 2px solid white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+button:first-of-type:hover {
+  background: white;
+  color: #667eea;
+  transform: translateY(-2px);
+}
+
+/* Navigation buttons */
+hr + div button,
+body > button:not(:first-of-type) {
+  background: white;
+  color: #667eea;
+  border: none;
+  padding: 12px 24px;
+  margin: 10px 10px 0 0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+hr + div button:hover,
+body > button:not(:first-of-type):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  background: #667eea;
+  color: white;
+}
+
+hr + div button:active,
+body > button:not(:first-of-type):active {
+  transform: translateY(0);
+}
+
+/* Horizontal rule */
+hr {
+  margin: 20px 0;
+  border: none;
+  height: 2px;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+}
+
+/* Queue content container */
+#queueContent {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin-top: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  animation: fadeInUp 0.5s ease;
+  overflow-x: auto;
+}
+
+/* Queue header */
+#queueContent h2 {
+  color: #667eea;
+  margin-bottom: 20px;
+  font-size: 28px;
+  border-bottom: 3px solid #667eea;
+  padding-bottom: 10px;
+  display: inline-block;
+}
+
+/* Table styling */
+#queueContent table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+#queueContent th {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+
+#queueContent td {
+  padding: 12px;
+  border-bottom: 1px solid #e0e0e0;
+  vertical-align: top;
+}
+
+#queueContent tr:hover {
+  background: #f8f9fa;
+  transition: background 0.2s ease;
+}
+
+/* Table cell content */
+#queueContent td:nth-child(4) {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Details column */
+#queueContent td:nth-child(5) {
+  max-width: 250px;
+  word-wrap: break-word;
+  line-height: 1.5;
+}
+
+/* Action buttons in table */
+#queueContent button {
+  padding: 6px 12px;
+  margin: 3px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+#queueContent button:first-of-type {
+  background: #4caf50;
+  color: white;
+}
+
+#queueContent button:first-of-type:hover {
+  background: #45a049;
+  transform: scale(1.05);
+}
+
+#queueContent button:last-of-type {
+  background: #f44336;
+  color: white;
+}
+
+#queueContent button:last-of-type:hover {
+  background: #da190b;
+  transform: scale(1.05);
+}
+
+/* Empty queue message */
+#queueContent p {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+  font-size: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+/* Status badges */
+.status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-approved {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-rejected {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+  #queueContent {
+    padding: 15px;
+  }
+  
+  #queueContent table {
+    font-size: 13px;
+  }
+  
+  #queueContent th,
+  #queueContent td {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 15px;
+  }
+  
+  h1 {
+    font-size: 24px;
+    margin-bottom: 15px;
+  }
+  
+  button:first-of-type {
+    position: static;
+    margin-bottom: 15px;
+    width: 100%;
+  }
+  
+  hr + div button,
+  body > button:not(:first-of-type) {
+    width: calc(33.33% - 10px);
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  
+  #queueContent {
+    padding: 10px;
+    overflow-x: scroll;
+  }
+  
+  #queueContent table {
+    min-width: 600px;
+    font-size: 12px;
+  }
+  
+  #queueContent th,
+  #queueContent td {
+    padding: 8px 6px;
+  }
+  
+  #queueContent button {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  hr + div button,
+  body > button:not(:first-of-type) {
+    width: 100%;
+    margin: 5px 0;
+  }
+  
+  #queueContent h2 {
+    font-size: 22px;
+  }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* Loading state */
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #667eea;
+  font-size: 16px;
+}
+
+.loading::after {
+  content: '...';
+  animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+  0%, 20% { content: '.'; }
+  40% { content: '..'; }
+  60%, 100% { content: '...'; }
+}
+
+/* Alert customization */
+.swal-overlay {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+/* Tooltip styles */
+[title] {
+  position: relative;
+  cursor: help;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #667eea;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #764ba2;
+}
+
+/* Print styles */
+@media print {
+  body {
+    background: white;
+    padding: 0;
+  }
+  
+  button,
+  hr {
+    display: none;
+  }
+  
+  #queueContent {
+    box-shadow: none;
+    padding: 0;
+  }
+  
+  #queueContent table {
+    border: 1px solid #ddd;
+  }
+  
+  #queueContent th {
+    background: #f0f0f0;
+    color: black;
+  }
+}
+
+/* Notification badge */
+.notification-badge {
+  position: relative;
+}
+
+.notification-badge::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 8px;
+  height: 8px;
+  background: #f44336;
+  border-radius: 50%;
+  animation: pulse 1.5s ease;
+}
+
+/* Table row animations */
+#queueContent tr {
+  animation: fadeInUp 0.3s ease;
+  animation-fill-mode: both;
+}
+
+#queueContent tr:nth-child(1) { animation-delay: 0.05s; }
+#queueContent tr:nth-child(2) { animation-delay: 0.1s; }
+#queueContent tr:nth-child(3) { animation-delay: 0.15s; }
+#queueContent tr:nth-child(4) { animation-delay: 0.2s; }
+#queueContent tr:nth-child(5) { animation-delay: 0.25s; }
+
+/* Responsive table wrapper */
+.table-wrapper {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+/* Queue counter badge */
+.queue-counter {
+  display: inline-block;
+  background: #f44336;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  text-align: center;
+  line-height: 20px;
+  margin-left: 5px;
+}
+
+/* Active queue button */
+.active-queue {
+  background: #667eea !important;
+  color: white !important;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Status indicators */
+.status-icon {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.status-icon.pending {
+  background: #ff9800;
+  animation: pulse 1.5s ease;
+}
+
+.status-icon.approved {
+  background: #4caf50;
+}
+
+.status-icon.rejected {
+  background: #f44336;
+}
